@@ -1,1 +1,1374 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <script src="shared/safe-storage.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Zaina's Tamil Exam Quest: இரண்டாம் பருவத் தேர்வு</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mukta+Malar:wght@600;700;800;900&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
 
+  <link rel="preload" as="image" href="assets/village-bg.webp" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/palm-scroll-banner.webp" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/mentor-parrot.webp" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/thiruvalluvar.webp">
+
+  <style>
+    :root {
+      --gold-primary: #D97706;
+      --gold-deep: #B45309;
+      --gold-glow: #F59E0B;
+      --text-temple: #3C1904;
+      --tamil-ink: #1E3A8A;
+      --border-ornament: #FBBF24;
+      --border-warm: rgba(217, 119, 6, 0.55);
+      --ruled-guide: #93C5FD;
+      --ruled-base: #EF4444;
+      --font-tamil: 'Mukta Malar', sans-serif;
+      --font-ui: 'Nunito', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      font-family: var(--font-ui);
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      background: #0C0603;
+      color: var(--text-temple);
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      padding: clamp(4px, 0.8vw, 8px) clamp(8px, 1.2vw, 14px);
+      gap: 5px;
+      position: relative;
+    }
+
+    /* TOP HUD */
+    .top-hud-bar {
+      height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      z-index: 50;
+      flex-shrink: 0;
+    }
+
+    .hud-group-left, .hud-group-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hud-icon-btn {
+      background: rgba(255, 255, 255, 0.94);
+      border: 2px solid var(--border-ornament);
+      color: var(--text-temple);
+      height: 36px;
+      min-width: 40px;
+      padding: 0 10px;
+      border-radius: 12px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+      transition: all 0.15s ease;
+    }
+    .hud-icon-btn:active { transform: scale(0.94); }
+    .hud-icon-btn.accent-pill {
+      background: #FEF08A;
+      border-color: var(--gold-primary);
+      font-family: var(--font-tamil);
+      font-size: 0.92rem;
+    }
+
+    .mode-switch-segmented {
+      display: flex;
+      background: rgba(255, 255, 255, 0.94);
+      border: 2px solid var(--border-ornament);
+      border-radius: 22px;
+      padding: 2px;
+      gap: 3px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+    .mode-tab-icon-pill {
+      background: transparent;
+      border: none;
+      color: var(--text-temple);
+      padding: 4px 14px;
+      border-radius: 18px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      font-family: var(--font-tamil);
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .mode-tab-icon-pill.active {
+      background: linear-gradient(180deg, #F59E0B 0%, #D97706 100%);
+      color: #FFFFFF;
+      box-shadow: 0 2px 8px rgba(217, 119, 6, 0.4);
+    }
+
+    /* MASTER STAGE */
+    .master-temple-stage {
+      flex: 1;
+      position: relative;
+      border: 4px solid #5A3C22;
+      border-radius: 22px;
+      overflow: hidden;
+      background: #110B07 url('assets/village-bg.webp') no-repeat center center;
+      background-size: cover;
+      box-shadow: 0 16px 45px rgba(0, 0, 0, 0.85);
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      gap: 14px;
+      padding: 10px 16px;
+      min-height: 0;
+      z-index: 10;
+      transition: grid-template-columns 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .master-temple-stage.collapsed-sidebar {
+      grid-template-columns: 74px 1fr;
+    }
+
+    /* LEFT DECK */
+    .mentor-side-deck {
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      position: relative;
+      z-index: 15;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding-bottom: 12px;
+    }
+
+    .sidebar-collapse-toggle {
+      align-self: flex-end;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1.5px solid var(--gold-primary);
+      border-radius: 8px;
+      padding: 2px 8px;
+      font-size: 0.8rem;
+      font-weight: 900;
+      cursor: pointer;
+      color: var(--text-temple);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+    }
+
+    .thiruvalluvar-terrace-hero {
+      width: 100%;
+      height: clamp(110px, 16vh, 155px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .thiruvalluvar-hero-img {
+      max-height: 100%;
+      max-width: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.55));
+    }
+
+    .quest-menu-container {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .quest-menu-item {
+      background: rgba(255, 253, 246, 0.94);
+      backdrop-filter: blur(8px);
+      border: 2px solid var(--border-warm);
+      border-radius: 12px;
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+      white-space: nowrap;
+    }
+    .quest-menu-item.active {
+      background: #FEF08A;
+      border-color: var(--gold-primary);
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.6);
+      transform: translateX(3px);
+    }
+    .quest-menu-item.solved {
+      background: #DCFCE7;
+      border-color: #22C55E;
+    }
+    .quest-menu-text {
+      font-family: var(--font-tamil);
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--text-temple);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .master-temple-stage.collapsed-sidebar .quest-menu-text {
+      display: none;
+    }
+
+    /* RIGHT WORKSPACE */
+    .workspace-floating-plaque {
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 4px 8px;
+      gap: 8px;
+      position: relative;
+      z-index: 15;
+      overflow: visible !important;
+      min-height: 0;
+      height: 100%;
+    }
+
+    /* PALM SCROLL BANNER */
+    .palm-scroll-banner-box {
+      width: 100%;
+      height: 64px;
+      margin-top: 26px;
+      background: url('assets/palm-scroll-banner.webp') no-repeat center center;
+      background-size: 100% 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 110px 0 70px;
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.45));
+      flex-shrink: 0;
+      position: relative;
+      overflow: visible;
+    }
+    .banner-quest-title {
+      font-family: var(--font-tamil);
+      font-size: clamp(1.05rem, 1.5vw, 1.35rem);
+      font-weight: 900;
+      color: #351804;
+      line-height: 1.2;
+      text-align: center;
+      flex: 1;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+
+    .freely-floating-parrot-btn {
+      width: 105px;
+      height: 175px;
+      position: absolute;
+      right: -10px;
+      top: -36px;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.45));
+      flex-shrink: 0;
+      z-index: 25;
+    }
+    .freely-floating-parrot-btn:active { transform: scale(0.92); }
+    .parrot-sprite-img { width: 100%; height: 100%; object-fit: contain; }
+
+    /* PLAYGROUND BODY */
+    .quest-interactive-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 10px;
+      min-height: 0;
+      height: 100%;
+      width: 100%;
+      position: relative;
+      overflow-y: auto;
+      padding-bottom: 24px;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
+    }
+
+    .unit-test-scrollbox {
+      width: 100%;
+      max-width: 960px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 4px 6px;
+    }
+
+    .test-exercise-card {
+      background: rgba(255, 255, 255, 0.96);
+      border: 2.5px solid var(--border-ornament);
+      border-radius: 18px;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+    }
+
+    .test-stem-tamil {
+      font-family: var(--font-tamil);
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text-temple);
+      line-height: 1.5;
+      cursor: pointer;
+    }
+
+    .passage-box {
+      background: #FFFBEB;
+      border: 2px solid #F59E0B;
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-family: var(--font-tamil);
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: #2B1E0E;
+      line-height: 1.7;
+    }
+
+    .answer-badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #DCFCE7;
+      border: 1.5px solid #16A34A;
+      color: #14532D;
+      font-family: var(--font-tamil);
+      font-size: 1rem;
+      font-weight: 900;
+      padding: 4px 12px;
+      border-radius: 10px;
+      width: fit-content;
+    }
+
+    .mcq-options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .mcq-opt-pill {
+      background: #FFFDF9;
+      border: 2px solid #CBD5E1;
+      border-radius: 12px;
+      padding: 6px 12px;
+      font-family: var(--font-tamil);
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: #334155;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.12s ease;
+    }
+    .mcq-opt-pill.selected {
+      background: #FEF08A;
+      border-color: #D97706;
+      color: #92400E;
+    }
+    .mcq-opt-pill.correct-hint {
+      background: #DCFCE7;
+      border-color: #16A34A;
+      color: #15803D;
+    }
+
+    .token-chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .token-chip {
+      background: #FEF3C7;
+      border: 1.5px solid #D97706;
+      color: #78350F;
+      font-family: var(--font-tamil);
+      font-size: 0.95rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    /* DUAL-LINE RULED S-PEN STRIPS */
+    .inline-blank-container {
+      display: inline-flex;
+      align-items: center;
+      vertical-align: middle;
+      background: #FFFFFF;
+      border: 2.5px solid var(--gold-primary);
+      border-radius: 14px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      overflow: hidden;
+      margin: 2px 0;
+    }
+    .inline-canvas-wrapper {
+      position: relative;
+      height: 72px;
+      background: #FFFFFF;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+    }
+    .dual-lines-texture {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      background-color: #FFFFFF;
+      background-image: repeating-linear-gradient(
+        #FFFFFF 0px,
+        #FFFFFF 21px,
+        var(--ruled-guide) 22px,
+        #FFFFFF 23px,
+        #FFFFFF 46px,
+        var(--ruled-guide) 47px,
+        #FFFFFF 48px,
+        #FFFFFF 72px
+      );
+      opacity: 0.9;
+    }
+    .dual-lines-texture::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 16px;
+      width: 2px;
+      height: 100%;
+      background: var(--ruled-base);
+      opacity: 0.8;
+    }
+    .practice-hint-overlay {
+      position: absolute;
+      inset: 0 12px 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      font-family: var(--font-tamil);
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: #15803D;
+      opacity: 0.78;
+      pointer-events: none;
+      z-index: 2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .universal-ink-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+      touch-action: none;
+      z-index: 3;
+      display: block;
+    }
+    .inline-clear-btn {
+      background: #F8FAFC;
+      border: none;
+      border-left: 2px solid #CBD5E1;
+      padding: 0 12px;
+      height: 72px;
+      cursor: pointer;
+      font-size: 1.15rem;
+      color: #64748B;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 4;
+    }
+
+    /* FOOTER DOCK */
+    .workspace-footer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 2px dashed rgba(245, 158, 11, 0.6);
+      padding-top: 5px;
+      flex-shrink: 0;
+    }
+    .status-text-pill {
+      font-family: var(--font-tamil);
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--text-temple);
+      background: rgba(255, 253, 246, 0.94);
+      padding: 4px 12px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border-ornament);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }
+    .btn-verify-seal {
+      background: linear-gradient(180deg, #16A34A 0%, #15803D 100%);
+      border: 2.5px solid #86EFAC;
+      color: #FFFFFF;
+      font-size: 1.3rem;
+      width: 48px;
+      height: 38px;
+      border-radius: 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.45);
+      transition: all 0.15s ease;
+    }
+    .btn-verify-seal:active { transform: scale(0.94); }
+
+    /* PROGRESSION MODAL */
+    #progressDialogStage {
+      position: fixed;
+      inset: 0;
+      z-index: 90000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(12, 6, 3, 0.65);
+      backdrop-filter: blur(5px);
+    }
+    .progress-dialog-card {
+      background: #FFFDF9;
+      border: 3.5px solid var(--gold-primary);
+      border-radius: 24px;
+      padding: 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      width: 90%;
+      max-width: 440px;
+      box-shadow: 0 16px 45px rgba(0, 0, 0, 0.5);
+      position: relative;
+    }
+    .dialog-close-x {
+      position: absolute;
+      top: 10px;
+      right: 14px;
+      background: transparent;
+      border: none;
+      font-size: 1.4rem;
+      cursor: pointer;
+      color: #78350F;
+      font-weight: 900;
+    }
+
+    /* FINALE STAGE */
+    #celebrationFinaleStage {
+      position: fixed;
+      inset: 0;
+      z-index: 100000;
+      display: none;
+      overflow: hidden;
+      background: radial-gradient(circle at center, rgba(30, 15, 6, 0.45) 0%, rgba(14, 7, 2, 0.92) 100%);
+      backdrop-filter: blur(6px);
+    }
+    #finaleCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 10;
+      pointer-events: none;
+    }
+    .soaring-parrot-rocket {
+      position: absolute;
+      width: 140px;
+      height: 140px;
+      z-index: 20;
+      pointer-events: none;
+      filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.6));
+    }
+    .soaring-parrot-rocket img { width: 100%; height: 100%; object-fit: contain; }
+
+    .victory-award-scroll {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.3);
+      width: 90%;
+      max-width: 540px;
+      background: #FFFDF9;
+      border: 4px solid var(--gold-primary);
+      border-radius: 26px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85);
+      z-index: 25;
+      opacity: 0;
+      transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.4s ease;
+    }
+    .victory-award-scroll.impact {
+      transform: translate(-50%, -50%) scale(1);
+      opacity: 1;
+    }
+    .victory-award-title {
+      font-family: var(--font-tamil);
+      font-size: 2rem;
+      font-weight: 900;
+      color: #92400E;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP HUD -->
+  <header class="top-hud-bar">
+    <div class="hud-group-left">
+      <button type="button" class="hud-icon-btn" onclick="goToHub()" title="முகப்பு">🪷</button>
+      <button type="button" class="hud-icon-btn accent-pill" onclick="jumpToMemorizeSection()" title="4 மனப்பாட வினாக்கள்">⭐ 4 வினாக்கள்</button>
+    </div>
+
+    <div class="mode-switch-segmented">
+      <button type="button" class="mode-tab-icon-pill active" id="tabPractice" onclick="setAppMode('practice')" title="பயிற்சி (Practice Mode)">📖 பயிற்சி</button>
+      <button type="button" class="mode-tab-icon-pill" id="tabWrite" onclick="setAppMode('write')" title="எழுதுதல் (Write Mode)">✍️ தேர்வு</button>
+    </div>
+
+    <div class="hud-group-right">
+      <button type="button" class="hud-icon-btn" onclick="confirmResetCurrentView()" title="தொடக்கம்">🔄</button>
+    </div>
+  </header>
+
+  <!-- MASTER STAGE -->
+  <main class="master-temple-stage" id="masterStageContainer">
+
+    <!-- LEFT DECK -->
+    <aside class="mentor-side-deck">
+      <button type="button" class="sidebar-collapse-toggle" onclick="toggleSidebarCollapse()" title="சுருக்கு / விரி">◀</button>
+      <div class="thiruvalluvar-terrace-hero" onclick="toggleSidebarCollapse()">
+        <img src="assets/thiruvalluvar.webp" class="thiruvalluvar-hero-img" decoding="async" alt="திருவள்ளுவர்" onerror="handleImageFallback(this)" />
+      </div>
+
+      <div class="quest-menu-container" id="questTabsContainer"></div>
+    </aside>
+
+    <!-- RIGHT WORKSPACE -->
+    <section class="workspace-floating-plaque">
+
+      <!-- PALM SCROLL BANNER -->
+      <div class="palm-scroll-banner-box">
+        <div class="banner-quest-title" id="bannerHeaderTamil">I. உயிர்மெய் எழுத்துகள் (கூ – னூ)</div>
+        <button type="button" class="freely-floating-parrot-btn" onclick="speakCurrentTarget()" title="ஒலி">
+          <img src="assets/mentor-parrot.webp" class="parrot-sprite-img" decoding="async" alt="கிளி" onerror="handleImageFallback(this)" />
+        </button>
+      </div>
+
+      <div class="quest-interactive-body" id="stageContentBody"></div>
+
+      <div class="workspace-footer-bar">
+        <span class="status-text-pill" id="statusNoticeText">
+          பயிற்சி முறை: விடைகள் மற்றும் குறிப்புகளுடன் எழுதுக!
+        </span>
+        <button type="button" class="btn-verify-seal" onclick="verifyActiveTask()" title="சரிபார்">
+          ✨
+        </button>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- PROGRESSION MODAL -->
+  <div id="progressDialogStage">
+    <div class="progress-dialog-card">
+      <button type="button" class="dialog-close-x" onclick="dismissProgressDialog()">✕</button>
+      <div style="font-size:2.8rem;">✨</div>
+      <div style="font-family:var(--font-tamil); font-size:1.45rem; font-weight:900; color:#92400E;">
+        அற்புதம் ஜைனா! சரிபார்ப்பு முடிந்தது!
+      </div>
+      <div style="font-family:var(--font-tamil); font-size:1.05rem; font-weight:700; color:#451A03;" id="dialogPromptText">
+        அடுத்த பகுதிக்குச் செல்லவா?
+      </div>
+      <div style="display:flex; justify-content:center; gap:10px; margin-top:6px; flex-wrap:wrap;">
+        <button type="button" class="hud-icon-btn" style="width:auto; padding:6px 16px;" onclick="stepQuestProgression(-1)">⬅️</button>
+        <button type="button" class="hud-icon-btn" style="width:auto; padding:6px 16px; background:#FEF3C7;" onclick="dismissProgressDialog()">இங்கேயே இரு</button>
+        <button type="button" class="btn-verify-seal" style="width:auto; padding:6px 20px; font-size:1.05rem;" onclick="stepQuestProgression(1)">➔</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FINALE STAGE -->
+  <div id="celebrationFinaleStage">
+    <canvas id="finaleCanvas"></canvas>
+    <div class="soaring-parrot-rocket" id="soaringParrot">
+      <img src="assets/mentor-parrot.webp" decoding="async" alt="Parrot" onerror="handleImageFallback(this)" />
+    </div>
+    <div class="victory-award-scroll" id="victoryAwardScroll">
+      <div style="font-size:3.5rem;">🪷</div>
+      <div class="victory-award-title">அற்புதம் ஜைனா! வெற்றி!</div>
+      <div style="font-family:var(--font-tamil); font-size:1.1rem; font-weight:700; color:#451A03; line-height:1.6;">
+        இரண்டாம் பருவத் தேர்வுப் பயிற்சிகளைச் சிறப்பாக முடித்துவிட்டீர்கள்!
+      </div>
+      <button type="button" class="btn-verify-seal" style="width:auto; padding:8px 28px; font-size:1.15rem;" onclick="closeCelebrationStage()">
+        ➔
+      </button>
+    </div>
+  </div>
+
+  <!-- SHARED PEN SCRIPT -->
+  <script src="shared/universal-pen.js"></script>
+
+  <script>
+    /* ==========================================================================
+       TAMIL SPEECH & AUDIO FX
+       ========================================================================== */
+    function speakText(tamilText) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const voices = window.speechSynthesis.getVoices();
+      const tamilVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('ta'));
+      const u = new SpeechSynthesisUtterance(tamilText);
+      if (tamilVoice) u.voice = tamilVoice;
+      u.lang = 'ta-IN';
+      u.rate = 0.85;
+      window.speechSynthesis.speak(u);
+    }
+
+    class TempleAudioFX {
+      constructor() { this.ctx = null; }
+      init() {
+        if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+      }
+      playVeena(freq = 440) {
+        this.init();
+        const t0 = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, t0);
+        osc.frequency.exponentialRampToValueAtTime(freq * 0.98, t0 + 0.28);
+        gain.gain.setValueAtTime(0.3, t0);
+        gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.35);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(t0);
+        osc.stop(t0 + 0.38);
+      }
+      playBell() {
+        this.init();
+        const t0 = this.ctx.currentTime;
+        [523.25, 783.99, 1046.50].forEach((f, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f, t0 + i * 0.05);
+          gain.gain.setValueAtTime(0.22, t0 + i * 0.05);
+          gain.gain.exponentialRampToValueAtTime(0.001, t0 + i * 0.05 + 1.1);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(t0 + i * 0.05);
+          osc.stop(t0 + i * 0.05 + 1.15);
+        });
+      }
+    }
+    const audioFX = new TempleAudioFX();
+
+    /* ==========================================================================
+       COMPLETE GRADE 5 SECOND TERM EXAM DATA (SECTIONS I - XIII)
+       ========================================================================== */
+    const EXAM_SECTIONS = [
+      {
+        id: 'sec_1_uyirmei',
+        title: "I. உயிர்மெய் (கூ–னூ)",
+        banner: "I. உயிர்மெய் எழுத்துகள் கூ–னூ எழுதி, நான்கு சொல் உருவாக்குக",
+        type: 'write_list',
+        note: "கூ, ஙூ, சூ, ஞூ, டூ, ணூ, தூ, நூ, பூ, மூ, யூ, ரூ, லூ, வூ, ழூ, ளூ, றூ, னூ",
+        items: [
+          { prompt: "1. 'கூ' வரிசை எழுத்துகள்:", hint: "கூ, ஙூ, சூ, ஞூ, டூ, ணூ, தூ, நூ..." },
+          { prompt: "2. 'பூ' வரிசை எழுத்துகள்:", hint: "பூ, மூ, யூ, ரூ, லூ, வூ, ழூ, ளூ, றூ, னூ" },
+          { prompt: "3. சொல் 1 & சொல் 2:", hint: "பூ · கூடு" },
+          { prompt: "4. சொல் 3 & சொல் 4:", hint: "நூல் · தூண்" }
+        ]
+      },
+      {
+        id: 'sec_2_mcq',
+        title: "II. சரியான விடை (10)",
+        banner: "II. சரியான விடையைத் தேர்ந்தெடுத்து எழுதுக",
+        type: 'mcq',
+        questions: [
+          { q: "1. நவதானியம் - இச்சொல்லுக்குரிய பொருள்", opts: ["நல்ல தானியம்", "தரமான தானியம்", "நவீன தானியம்", "9 வகைத் தானியங்கள்"], ans: 3 },
+          { q: "2. இகழ்ச்சி - இச்சொல்லின் பொருள்", opts: ["இரத்தல்", "உயர்தல்", "இகழ்தல்", "மகிழ்தல்"], ans: 2 },
+          { q: "3. பழங்காலம் - இச்சொல்லுக்குரிய எதிர்ச்சொல்", opts: ["பழைய காலம்", "பிற்காலம்", "புதிய காலம்", "இடைக்காலம்"], ans: 2 },
+          { q: "4. மிகுந்திட - இச்சொல்லுக்குரிய எதிர்ச்சொல்", opts: ["மகிழ்ந்திட", "குறைந்திட", "வந்திட", "அதிகம்"], ans: 1 },
+          { q: "5. தோட்டம்+கலை - இச்சொற்களைச் சேர்த்து எழுதக் கிடைப்பது", opts: ["தோட்டம்கலை", "தோட்டக்கலை", "தோட்டங்களை", "தோட்டகலை"], ans: 1 },
+          { q: "6. மல்+போர் - இச்சொற்களைச் சேர்த்து எழுதக் கிடைப்பது", opts: ["மறுபோர்", "மல்போர்", "மற்றோர்", "மற்போர்"], ans: 3 },
+          { q: "7. மஞ்சு விரட்டு - என்பதைக் குறிக்கும் விளையாட்டு", opts: ["மட்டைப்பந்து", "பல்லாங்குழி", "கூடைப்பந்து", "ஏறுதழுவுதல்"], ans: 3 },
+          { q: "8. நலனெல்லாம் - இச்சொல்லைப் பிரித்து எழுதக் கிடைப்பது", opts: ["நலன்+எல்லாம்", "நல+நெல்லாம்", "நலன்+நெல்லாம்", "நலம்+எல்லாம்"], ans: 0 },
+          { q: "9. பண்புடைமை - இச்சொல்லைப் பிரித்து எழுதக் கிடைப்பது", opts: ["பண்+புடைமை", "பண்பு+புடைமை", "பண்பு+உடைமை", "பண்+உடைமை"], ans: 2 },
+          { q: "10. ஒலிம்பிக் போட்டியில் சேர்க்கப்பட்டுள்ள கலை", opts: ["சிலம்பாட்டம்", "வில்வித்தை", "இளவட்டக்கல் தூக்குதல்", "வழுக்கு மரம் ஏறுதல்"], ans: 1 }
+        ]
+      },
+      {
+        id: 'sec_3_passage_vijay',
+        title: "III. பத்தி (விஜய்)",
+        banner: "III. பத்தியைப் படித்து வினாக்களுக்கு விடையளி",
+        type: 'passage_mcq',
+        passage: "விஜய் ஒரு நல்ல மாணவன். தினமும் எழுந்தவுடன் தனது நேரத்தைத் திட்டமிடுவான். வீட்டுப்பாடத்தை நேரம் தவறாமல் செய்வான். பள்ளியில் ஆசிரியர் கொடுக்கும் பணியை முழுமையாகச் செய்வான். அதனால் இவன் எப்போதும் வகுப்பில் முதல் இடத்தில் இருப்பான்.",
+        questions: [
+          { q: "1. விஜய் எப்படிப்பட்ட மாணவன்?", opts: ["குறும்புக்காரன்", "நல்ல மாணவன்", "சோம்பேறி"], ans: 1 },
+          { q: "2. எழுந்தவுடன் அவன் என்ன செய்வான்?", opts: ["விளையாடுவான்", "படிப்பான்", "நேரத்தைத் திட்டமிடுவான்"], ans: 2 },
+          { q: "3. வீட்டுப்பாடத்தை அவன் எப்படி செய்வான்?", opts: ["முழுமையாக", "நேரம் தவறாமல்", "பகுதியாக"], ans: 1 },
+          { q: "4. நீ ஒரு நல்ல மாணவனாக இருக்க விரும்புகிறாயா? (ஆம் / இல்லை)", opts: ["ஆம்", "இல்லை"], ans: 0 },
+          { q: "5. இப்பத்திக்கு ஏற்றத் தலைப்பு எது?", opts: ["பள்ளி", "நல்ல மாணவன்", "ஆசிரியர்"], ans: 1 }
+        ]
+      },
+      {
+        id: 'sec_4_match',
+        title: "IV. பொருத்துக (8)",
+        banner: "IV. பொருத்துக",
+        type: 'write_list',
+        items: [
+          { prompt: "1. வேளாண்மை", hint: "உழவு" },
+          { prompt: "2. இயற்கை முறை உணவு", hint: "இனிப்பு உருண்டை" },
+          { prompt: "3. காளை", hint: "திமில்" },
+          { prompt: "4. காந்திய கவிஞர்", hint: "நா.வெ. இராமலிங்கனார்" },
+          { prompt: "5. சிறுவாரைக்கம்பு", hint: "மூங்கில்" },
+          { prompt: "6. குதிரைவாலி", hint: "சிறுதானியம்" },
+          { prompt: "7. சிலம்பக்கலை", hint: "வளரி" },
+          { prompt: "8. பண்புடைமை", hint: "திருவள்ளுவர்" }
+        ]
+      },
+      {
+        id: 'sec_5_letter',
+        title: "V. கடிதம் (குழாய்)",
+        banner: "V. கடிதம்: குடிநீர்க்குழாயைப் பழுதுநீக்க வேண்டி விண்ணப்பம்",
+        type: 'write_list',
+        note: "அனுப்புநர் → பெறுநர் (மாநகராட்சி ஆணையர்) → பொருள் → ஐயா, வணக்கம்... → நன்றி → இப்படிக்கு → இடம்: சென்னை, நாள்",
+        items: [
+          { prompt: "பெறுநர்:", hint: "மாநகராட்சி ஆணையர் அவர்கள், மாநகராட்சி அலுவலகம், சென்னை." },
+          { prompt: "பொருள்:", hint: "பழுதடைந்த குடிநீர்க்குழாயைச் சரிசெய்து தரக் கோருதல்." },
+          { prompt: "விண்ணப்ப உரை:", hint: "ஐயா, வணக்கம். எங்கள் தெருவில் உள்ள குடிநீர்க்குழாய் பழுதாகி உள்ளது. உடனே சரிசெய்து தர வேண்டுகிறேன். நன்றி." },
+          { prompt: "இப்படிக்கு & இடம்:", hint: "இப்படிக்கு, தங்கள் உண்மையுள்ள · இடம்: சென்னை" }
+        ]
+      },
+      {
+        id: 'sec_6_qa_memorize',
+        title: "VI. வினா-விடை (4 மனப்பாடம்)",
+        banner: "VI. வினாக்களுக்கு விடையளிக்கவும் (4 மனப்பாட வினாக்கள்)",
+        type: 'write_list',
+        items: [
+          { prompt: "1. மாணவர்களை எங்கே அழைத்துச் செல்வதாகத் தலைமையாசிரியர் கூறினார்?", hint: "மாணவர்களை விதைத் திருவிழாவிற்கு அழைத்துச் செல்வதாகத் தலைமையாசிரியர் கூறினார்." },
+          { prompt: "2. தமிழர்களின் வீரக்கலைகளுள் இரண்டைக் குறிப்பிடுக?", hint: "(1) ஏறுதழுவுதல், (2) சிலம்பாட்டம்" },
+          { prompt: "3. அனைவரும் இன்பமுடன் வாழ்வதற்கு உதவும் தொழில் எது?", hint: "அனைவரும் இன்பமுடன் வாழ்வதற்கு உதவும் தொழில் ஏர்த்தொழிலே ஆகும்." },
+          { prompt: "4. உழவுத்தொழிலால் என்னென்ன நன்மைகள் ஏற்படுகின்றன?", hint: "(i) பயிர்கள் விளைவிப்பதால் செல்வம் சேரும். (ii) உணவும், உடையும் கிடைக்கும்." }
+        ]
+      },
+      {
+        id: 'sec_7_monai',
+        title: "VII. முதல் எழுத்து (4)",
+        banner: "VII. முதல் எழுத்து ஒன்றுபோல் அமைந்துள்ள சொற்களை எழுதுக",
+        type: 'write_list',
+        note: "உணவுப் பொருள்கள் இல்லாமல் உயிரோ டிருப்பது செல்லாது · பணமும் அதுதரும் நலனெல்லாம் பயிர்கள் விளைவதன் பலனேயாம் · உழவுத் தொழில்தான் உணவுதரும் உடையும் அதனால் அணியவரும் · பழகும் மற்றொரு தொழில்யாவும் பயிர்த்தொழில் இன்றேல் விழலாகும்",
+        items: [
+          { prompt: "1. 'உ' வரிசை முதல் எழுத்து:", hint: "உணவுப் · உயிரோ · உழவுத் · உடையும்" },
+          { prompt: "2. 'ப' வரிசை முதல் எழுத்து:", hint: "பணமும் · பயிர்கள் · பழகும் · பயிர்த்தொழில்" },
+          { prompt: "3. கூடுதல் முதல் எழுத்துச் சொற்கள்:", hint: "பொருள்கள் · பலனேயாம் · தொழில்தான் · தொழில்யாவும்" },
+          { prompt: "4. 'இ / அ' முதல் எழுத்துச் சொற்கள்:", hint: "இல்லாமல் · இன்றேல்" }
+        ]
+      },
+      {
+        id: 'sec_8_thirukkural',
+        title: "VIII. மனப்பாடம்: திருக்குறள்",
+        banner: "VIII. மனப்பாடம்: திருக்குறள் (சொல் வங்கி + எழுத்துப் பயிற்சி)",
+        type: 'write_list',
+        note: "சொல் வங்கி: இகழ்ச்சி · நன்பால் · பண்புடையார்ப் · மாட்டு · மாய்வது",
+        items: [
+          { prompt: "1. _________ பட்டுண்டு உலகம்; அதுஇன்றேல் மண்புக்கு _________ மன்.", hint: "பண்புடையார்ப் · மாய்வது" },
+          { prompt: "2. நகையுள்ளும் இன்னாது _________ பகையுள்ளும் பண்புள பாடறிவார் _________.", hint: "இகழ்ச்சி · மாட்டு" }
+        ]
+      },
+      {
+        id: 'sec_9_classify',
+        title: "IX. வகைப்படுத்துக",
+        banner: "IX. வகைப்படுத்துக: இரட்டைக்கிளவி & அடுக்குத்தொடர்",
+        type: 'write_list',
+        note: "சொற்கள்: பளபள, வேண்டாம்வேண்டாம், தடதட, மளமள, வாழ்கவாழ்க, வெற்றி வெற்றி, சரசர, வருக வருக, போ போ, கலகல",
+        items: [
+          { prompt: "1. இரட்டைக்கிளவி (பிரித்தால் பொருள் தராது):", hint: "பளபள · தடதட · மளமள · சரசர · கலகல" },
+          { prompt: "2. அடுக்குத்தொடர் (பிரித்தால் பொருள் தரும்):", hint: "வேண்டாம்வேண்டாம் · வாழ்கவாழ்க · வெற்றி வெற்றி · வருக வருக · போ போ" }
+        ]
+      },
+      {
+        id: 'sec_10_sentences',
+        title: "X. சொற்றொடர் உருவாக்குக",
+        banner: "X. சொற்றொடர் உருவாக்குக (4 சொற்கள்)",
+        type: 'write_list',
+        items: [
+          { prompt: "1. நன்றி:", hint: "உதவி செய்த நண்பருக்கு நன்றி கூறினேன்." },
+          { prompt: "2. வீரம்:", hint: "தமிழர்களின் வீரம் உலகப் புகழ் பெற்றது." },
+          { prompt: "3. திருவிழா:", hint: "எங்கள் ஊரில் விதைத் திருவிழா சிறப்பாக நடைபெற்றது." },
+          { prompt: "4. கலைகள்:", hint: "சிலம்பம், வில்வித்தை ஆகியன தமிழர் கலைகள் ஆகும்." }
+        ]
+      },
+      {
+        id: 'sec_11_connectors',
+        title: "XI. நிரப்புக (இணைப்புச்சொற்கள்)",
+        banner: "XI. நிரப்புக (அப்படியில்லாவிட்டால், ஆயினும், அப்படியானால், ஏனெனில், எனவே, ஆகையால்)",
+        type: 'write_list',
+        items: [
+          { prompt: "1. இன்னும் நேரம் இருக்கிறது. _________ நாம் வேகமாகச் செய்யத் தேவையில்லை.", hint: "எனவே" },
+          { prompt: "2. சாலை பழுதடைந்துள்ளது. _________ வாகனங்கள் மெதுவாகச் சென்று கொண்டிருந்தன.", hint: "ஆகையால்" },
+          { prompt: "3. மலர் மிகவும் சிறியவள். _________ மிகுந்த தைரியம் கொண்டவள்.", hint: "ஆயினும்" },
+          { prompt: "4. நான் இன்று பள்ளிக்கு வரவில்லை _________ எனக்கு உடல் நலம் சரியில்லை.", hint: "ஏனெனில்" },
+          { prompt: "5. நீ நேரத்தைப் பின்பற்ற வேண்டும். _________ வேலை தாமதமாகும்.", hint: "அப்படியில்லாவிட்டால்" }
+        ]
+      },
+      {
+        id: 'sec_12_passage_india',
+        title: "XII. பத்தி (இந்தியா)",
+        banner: "XII. பத்தியைப் படித்து வினாக்களுக்கு விடையளி",
+        type: 'passage_mcq',
+        passage: "இந்தியா ஒரு வளமான நாடு. பல மாநிலங்கள், பல்வேறு மொழிகள், பல கலாச்சாரங்கள் கொண்ட நாடு இது. மக்கள் அன்பும் ஒற்றுமையுமாக வாழ்கின்றனர். 'ஒருமை பலவில், பலம் ஒருமையில்' என்ற சொல்லுக்கு இந்தியா சிறந்த உதாரணம்.",
+        questions: [
+          { q: "1. இந்தியா எப்படிப்பட்ட ஒரு நாடு?", opts: ["வறட்சியான", "நீரவற்ற", "வளமான"], ans: 2 },
+          { q: "2. இந்தியாவில் எவை பலவாக உள்ளன?", opts: ["மொழிகள்", "பெயர்கள்", "வீடுகள்"], ans: 0 },
+          { q: "3. மக்கள் எப்படி வாழ்கிறார்கள்?", opts: ["ஒற்றுமையுடன்", "சண்டையிட்டுக் கொண்டு", "வேற்றுமையுடன்"], ans: 0 },
+          { q: "4. பல என்ற சொல்லின் எதிர்ச்சொல்", opts: ["மேலும்", "சில", "மீண்டும்"], ans: 1 },
+          { q: "5. இப்பத்திக்குப் பொருத்தமான தலைப்பு எது?", opts: ["இந்தியா", "மாநிலங்கள்", "ஒருமை"], ans: 2 }
+        ]
+      },
+      {
+        id: 'sec_13_picture',
+        title: "XIII. பட வாக்கியங்கள் (4)",
+        banner: "XIII. படத்தைப் பார்த்து நான்கு வாக்கியங்களை உருவாக்குக",
+        type: 'write_list',
+        note: "பூங்காவில் சறுக்குமரம், ஊஞ்சல், மணல் தொட்டி, பெஞ்ச் ஆகியன உள்ளன.",
+        items: [
+          { prompt: "வாக்கியம் 1:", hint: "பூங்காவில் குழந்தைகள் சறுக்குமரத்தில் விளையாடுகின்றனர்." },
+          { prompt: "வாக்கியம் 2:", hint: "ஒரு குழந்தை ஊஞ்சலில் மகிழ்ச்சியாக ஆடுகிறது." },
+          { prompt: "வாக்கியம் 3:", hint: "மணல் தொட்டியில் இரு குழந்தைகள் விளையாடுகின்றனர்." },
+          { prompt: "வாக்கியம் 4:", hint: "பெஞ்சில் அமர்ந்து ஒரு மாணவன் புத்தகம் படிக்கிறான்." }
+        ]
+      }
+    ];
+
+    /* ==========================================================================
+       APP STATE
+       ========================================================================== */
+    let currentAppMode = 'practice'; // 'practice' | 'write'
+    let activeSecIdx = 0;
+    let solvedSections = EXAM_SECTIONS.map(() => false);
+    const mcqSelections = {};
+
+    function renderModuleTabs() {
+      const container = document.getElementById('questTabsContainer');
+      container.innerHTML = '';
+      EXAM_SECTIONS.forEach((sec, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `quest-menu-item ${idx === activeSecIdx ? 'active' : ''} ${solvedSections[idx] ? 'solved' : ''}`;
+        btn.onclick = () => {
+          switchModule(idx);
+          toggleSidebarCollapse(true);
+        };
+        btn.innerHTML = `<span style="font-size:0.95rem;">🪷</span><span class="quest-menu-text">${sec.title}</span>`;
+        container.appendChild(btn);
+      });
+    }
+
+    function jumpToMemorizeSection() {
+      const memIdx = EXAM_SECTIONS.findIndex(s => s.id === 'sec_6_qa_memorize');
+      if (memIdx !== -1) switchModule(memIdx);
+    }
+    window.jumpToMemorizeSection = jumpToMemorizeSection;
+
+    function setAppMode(mode) {
+      saveAllCanvases();
+      currentAppMode = mode;
+      document.getElementById('tabPractice').classList.toggle('active', mode === 'practice');
+      document.getElementById('tabWrite').classList.toggle('active', mode === 'write');
+      document.getElementById('statusNoticeText').textContent = mode === 'practice'
+        ? "பயிற்சி முறை: விடைகள் மற்றும் குறிப்புகளுடன் எழுதுக!"
+        : "தேர்வு முறை: விடைகளை மறைத்து நினைவிலிருந்து எழுதுக!";
+      renderModulePlayground(activeSecIdx);
+    }
+
+    function switchModule(idx) {
+      saveAllCanvases();
+      activeSecIdx = idx;
+      renderModuleTabs();
+      const sec = EXAM_SECTIONS[idx];
+      document.getElementById('bannerHeaderTamil').textContent = sec.banner;
+      renderModulePlayground(idx);
+    }
+
+    function speakCurrentTarget() {
+      speakText(EXAM_SECTIONS[activeSecIdx].banner);
+    }
+
+    function toggleSidebarCollapse(forceState = null) {
+      saveAllCanvases();
+      const stage = document.getElementById('masterStageContainer');
+      const target = forceState !== null ? forceState : !stage.classList.contains('collapsed-sidebar');
+      stage.classList.toggle('collapsed-sidebar', target);
+      const btn = document.querySelector('.sidebar-collapse-toggle');
+      if (btn) btn.textContent = target ? "▶" : "◀";
+    }
+
+    function goToHub() {
+      saveAllCanvases();
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage("close-lesson-to-hub", "*");
+      } else {
+        window.location.href = "index.html";
+      }
+    }
+
+    function handleImageFallback(img) {
+      img.onerror = null;
+      img.src = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><circle cx='60' cy='60' r='55' fill='%23FEF3C7' stroke='%23D97706' stroke-width='4'/><text x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-size='42'>🪷</text></svg>";
+    }
+
+    /* ==========================================================================
+       UNIVERSAL PEN + PALM REJECTION ON DUAL-LINE STRIPS
+       ========================================================================== */
+    function inlineDualBlank(id, width = 420, hintText = "") {
+      const showHint = (currentAppMode === 'practice' && hintText);
+      const inkKey = `zaina_exam_${currentAppMode}_${id}`;
+      return `
+        <span class="inline-blank-container">
+          <span class="inline-canvas-wrapper" style="width:${width}px;">
+            <span class="dual-lines-texture"></span>
+            ${showHint ? `<span class="practice-hint-overlay">${hintText}</span>` : ''}
+            <canvas class="universal-ink-canvas" id="cv_${id}" data-ink-key="${inkKey}" data-logical-width="${width}" style="width:${width}px; height:72px;"></canvas>
+          </span>
+          <button type="button" class="inline-clear-btn" onclick="clearUniversalCanvas('${id}', '${inkKey}')" title="அழி">🧹</button>
+        </span>
+      `;
+    }
+
+    function attachPalmGuard(canvas) {
+      if (!canvas || canvas._palmGuarded) return;
+      canvas._palmGuarded = true;
+      canvas.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'touch') {
+          const touchSize = Math.max(e.width || 0, e.height || 0);
+          const recentPen = window.__lastPenTs && (performance.now() - window.__lastPenTs) < 1200;
+          if (touchSize > 20 || e.pressure < 0.15 || recentPen) {
+            e.stopImmediatePropagation();
+            e.preventDefault();
+          }
+        } else if (e.pointerType === 'pen') {
+          window.__lastPenTs = performance.now();
+        }
+      }, true);
+    }
+
+    function setupUniversalCanvases() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      requestAnimationFrame(() => {
+        document.querySelectorAll(".universal-ink-canvas").forEach(c => {
+          const wrap = c.parentElement;
+          const rect = wrap ? wrap.getBoundingClientRect() : c.getBoundingClientRect();
+          const logicalW = Math.max(120, Math.round(rect.width || parseInt(c.dataset.logicalWidth, 10) || 420));
+          const logicalH = 72;
+
+          c.width = Math.round(logicalW * dpr);
+          c.height = Math.round(logicalH * dpr);
+          c.style.width = logicalW + 'px';
+          c.style.height = logicalH + 'px';
+
+          const ctx = c.getContext('2d');
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+          attachPalmGuard(c);
+          if (window.UniversalPen && window.UniversalPen.forceCanvas) {
+            window.UniversalPen.setInkKey(c.dataset.inkKey);
+            window.UniversalPen.forceCanvas(c);
+          }
+        });
+      });
+    }
+
+    function saveAllCanvases() {
+      if (window.UniversalPen && window.UniversalPen.saveInk) {
+        window.UniversalPen.saveInk();
+      }
+    }
+
+    function clearUniversalCanvas(id, inkKey) {
+      const c = document.getElementById(`cv_${id}`);
+      if (c) {
+        const ctx = c.getContext('2d');
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, c.width, c.height);
+        ctx.restore();
+      }
+      if (window.UniversalPen) {
+        window.UniversalPen.setInkKey(inkKey);
+        if (window.UniversalPen.clearInk) window.UniversalPen.clearInk();
+      }
+      audioFX.playVeena(360);
+    }
+    window.clearUniversalCanvas = clearUniversalCanvas;
+
+    /* ==========================================================================
+       RENDER MODULE PLAYGROUND
+       ========================================================================== */
+    function renderModulePlayground(idx) {
+      const sec = EXAM_SECTIONS[idx];
+      const container = document.getElementById('stageContentBody');
+      container.innerHTML = '';
+
+      const scrollBox = document.createElement('div');
+      scrollBox.className = 'unit-test-scrollbox';
+
+      if (sec.note) {
+        const noteCard = document.createElement('div');
+        noteCard.className = 'passage-box';
+        noteCard.textContent = sec.note;
+        noteCard.onclick = () => speakText(sec.note);
+        scrollBox.appendChild(noteCard);
+      }
+
+      if (sec.type === 'mcq' || sec.type === 'passage_mcq') {
+        if (sec.passage) {
+          const pCard = document.createElement('div');
+          pCard.className = 'passage-box';
+          pCard.textContent = sec.passage;
+          pCard.onclick = () => speakText(sec.passage);
+          scrollBox.appendChild(pCard);
+        }
+
+        sec.questions.forEach((item, qIdx) => {
+          const key = `${sec.id}_q${qIdx}`;
+          const card = document.createElement('div');
+          card.className = 'test-exercise-card';
+
+          let optsHTML = `<div class="mcq-options-grid">`;
+          item.opts.forEach((optText, oIdx) => {
+            const isSel = mcqSelections[key] === oIdx;
+            const isCorrectHint = (currentAppMode === 'practice' && oIdx === item.ans);
+            const pillClass = isSel ? 'selected' : (isCorrectHint ? 'correct-hint' : '');
+            const labelPrefix = item.opts.length === 4 ? 'அ ஆ இ ஈ'.split(' ')[oIdx] + ') ' : 'அ ஆ இ'.split(' ')[oIdx] + ') ';
+            optsHTML += `<button type="button" class="mcq-opt-pill ${pillClass}" onclick="selectMcqOption('${key}', '${optText.replace(/'/g, "\\'")}', ${oIdx})">${labelPrefix}${optText}</button>`;
+          });
+          optsHTML += `</div>`;
+
+          const ansHintHTML = currentAppMode === 'practice'
+            ? `<div class="answer-badge-pill">விடை: ${item.opts[item.ans]}</div>`
+            : '';
+
+          card.innerHTML = `
+            <div class="test-stem-tamil" onclick="speakText('${item.q.replace(/'/g, "\\'")}')">${item.q}</div>
+            ${optsHTML}
+            ${ansHintHTML}
+          `;
+          scrollBox.appendChild(card);
+        });
+
+      } else if (sec.type === 'write_list') {
+        sec.items.forEach((it, i) => {
+          const canvasId = `${sec.id}_item_${i}`;
+          const card = document.createElement('div');
+          card.className = 'test-exercise-card';
+          const ansBadge = currentAppMode === 'practice'
+            ? `<div class="answer-badge-pill">விடை: ${it.hint}</div>`
+            : '';
+          card.innerHTML = `
+            <div class="test-stem-tamil" onclick="speakText('${it.prompt.replace(/'/g, "\\'")}')">${it.prompt}</div>
+            <div>${inlineDualBlank(canvasId, 440, it.hint)}</div>
+            ${ansBadge}
+          `;
+          scrollBox.appendChild(card);
+        });
+      }
+
+      container.appendChild(scrollBox);
+      setupUniversalCanvases();
+    }
+
+    function selectMcqOption(key, text, oIdx) {
+      audioFX.playVeena(480);
+      speakText(text);
+      mcqSelections[key] = oIdx;
+      renderModulePlayground(activeSecIdx);
+    }
+    window.selectMcqOption = selectMcqOption;
+
+    /* ==========================================================================
+       VERIFICATION, RESET & CELEBRATION
+       ========================================================================== */
+    function verifyActiveTask() {
+      audioFX.playBell();
+      solvedSections[activeSecIdx] = true;
+      renderModuleTabs();
+
+      if (solvedSections.every(Boolean)) {
+        triggerAsanaCelebration();
+      } else {
+        speakText("அற்புதம் ஜைனா!");
+        document.getElementById('dialogPromptText').textContent = "அடுத்த பகுதிக்குச் செல்லவா?";
+        document.getElementById('progressDialogStage').style.display = 'flex';
+      }
+    }
+
+    function dismissProgressDialog() {
+      document.getElementById('progressDialogStage').style.display = 'none';
+    }
+
+    function stepQuestProgression(direction) {
+      dismissProgressDialog();
+      const nextIdx = (activeSecIdx + direction + EXAM_SECTIONS.length) % EXAM_SECTIONS.length;
+      switchModule(nextIdx);
+    }
+
+    function confirmResetCurrentView() {
+      if (confirm("இப்பகுதியின் விடைகளை அழிக்கவா?")) {
+        const sec = EXAM_SECTIONS[activeSecIdx];
+        if (sec.questions) {
+          sec.questions.forEach((_, qIdx) => delete mcqSelections[`${sec.id}_q${qIdx}`]);
+        }
+        if (sec.items) {
+          sec.items.forEach((_, i) => {
+            const id = `${sec.id}_item_${i}`;
+            clearUniversalCanvas(id, `zaina_exam_${currentAppMode}_${id}`);
+          });
+        }
+        renderModulePlayground(activeSecIdx);
+      }
+    }
+
+    /* ASANA FINALE */
+    const finaleStage = document.getElementById('celebrationFinaleStage');
+    const finaleCanvas = document.getElementById('finaleCanvas');
+    const finaleCtx = finaleCanvas.getContext('2d', { alpha: true });
+    const soaringParrot = document.getElementById('soaringParrot');
+    const victoryAwardScroll = document.getElementById('victoryAwardScroll');
+
+    let finaleRunning = false;
+    let petals = [];
+    let flightStartTime = 0;
+
+    function resizeFinaleCanvas() {
+      finaleCanvas.width = window.innerWidth;
+      finaleCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeFinaleCanvas);
+
+    class DriftingPetal {
+      constructor() {
+        this.x = Math.random() * window.innerWidth;
+        this.y = -30 - Math.random() * 200;
+        this.size = Math.random() * 12 + 8;
+        this.vx = (Math.random() - 0.5) * 1.5;
+        this.vy = Math.random() * 2.2 + 1.8;
+        this.rot = Math.random() * Math.PI * 2;
+        this.rotSpeed = (Math.random() - 0.5) * 0.05;
+        const colors = ['#F472B6', '#FBCFE8', '#F59E0B', '#FEF08A', '#34D399'];
+        this.color = colors[Math.floor(Math.random() * colors.length)];
+      }
+      update() {
+        this.x += this.vx;
+        this.y += this.vy;
+        this.rot += this.rotSpeed;
+        if (this.y > window.innerHeight + 40) {
+          this.y = -20;
+          this.x = Math.random() * window.innerWidth;
+        }
+      }
+      draw(c) {
+        c.save();
+        c.translate(this.x, this.y);
+        c.rotate(this.rot);
+        c.fillStyle = this.color;
+        c.beginPath();
+        c.ellipse(0, 0, this.size, this.size * 0.6, 0, 0, Math.PI * 2);
+        c.fill();
+        c.restore();
+      }
+    }
+
+    function triggerAsanaCelebration() {
+      resizeFinaleCanvas();
+      finaleStage.style.display = 'block';
+      finaleRunning = true;
+      audioFX.playBell();
+      speakText("அற்புதம் ஜைனா! தேர்வுப் பயிற்சிகள் நிறைவு!");
+      petals = Array.from({ length: 65 }, () => new DriftingPetal());
+      flightStartTime = performance.now();
+      animateSoaringFlight();
+      setTimeout(() => victoryAwardScroll.classList.add('impact'), 1800);
+      requestAnimationFrame(renderPetalLoop);
+    }
+
+    function animateSoaringFlight() {
+      const dur = 2600;
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      function step(now) {
+        const p = Math.min(1, (now - flightStartTime) / dur);
+        const ease = 1 - Math.pow(1 - p, 3);
+        soaringParrot.style.left = `${-120 + (w + 240) * ease}px`;
+        soaringParrot.style.top = `${h * 0.75 - Math.sin(ease * Math.PI) * (h * 0.55)}px`;
+        if (p < 1 && finaleRunning) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+
+    function renderPetalLoop() {
+      if (!finaleRunning) return;
+      finaleCtx.clearRect(0, 0, finaleCanvas.width, finaleCanvas.height);
+      for (let p of petals) { p.update(); p.draw(finaleCtx); }
+      requestAnimationFrame(renderPetalLoop);
+    }
+
+    function closeCelebrationStage() {
+      finaleRunning = false;
+      finaleStage.style.display = 'none';
+      victoryAwardScroll.classList.remove('impact');
+      goToHub();
+    }
+
+    window.onload = () => {
+      renderModuleTabs();
+      switchModule(0);
+    };
+
+    window.addEventListener("beforeunload", saveAllCanvases);
+    window.addEventListener("pagehide", saveAllCanvases);
+  </script>
+</body>
+</html>
