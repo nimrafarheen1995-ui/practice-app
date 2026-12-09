@@ -743,6 +743,22 @@
     .letter-pages { display:flex; flex-direction:column; gap:14px; min-width:0; }
     .letter-add-page { align-self:center; padding:8px 18px; border-radius:999px; border:2px solid #D97706; background:#FEF3C7; color:#78350F; font-family:var(--font-tamil); font-weight:900; font-size:0.98rem; cursor:pointer; }
 
+    /* SECTION V: ONE PAGE AT A TIME, "+" ON THE PAGE CORNER */
+    .letter-page { position: relative; }
+    .letter-corner-add {
+      position: absolute; right: 0; bottom: 0;
+      width: 58px; height: 58px;
+      border: none; border-top-left-radius: 22px;
+      background: linear-gradient(225deg, #FEF3C7 50%, #F59E0B 50%);
+      color: #78350F; font-size: 1.6rem; font-weight: 900; line-height: 1;
+      display: flex; align-items: flex-end; justify-content: flex-end;
+      padding: 0 8px 6px 0; cursor: pointer;
+      box-shadow: -3px -3px 8px rgba(0, 0, 0, 0.18);
+      z-index: 6;
+    }
+    .letter-corner-add:active { transform: scale(0.94); }
+    .letter-nav { margin-top: 8px; }
+
     /* FOOTER DOCK */
     .workspace-footer-bar {
       display: flex;
@@ -1252,7 +1268,8 @@
     const binderOpenMap = {};
     let viPageIdx = 0;                 // Section VI: current question page
     const viVisited = new Set([0]);    // Section VI: pages the child has opened
-    let letterPageCount = 2;           // Section V: number of writing pages (max 5)
+    let letterPageCount = 2;
+    let letterPageIdx = 0;            // Section V: page currently on screen           // Section V: number of writing pages (max 5)
     const PENDING_KEY_TEXT = 'ஆசிரியர் விடைக்குறிப்பு சேர்க்கவும்';
 
     function renderModuleTabs() {
@@ -1647,7 +1664,8 @@
         });
       }
 
-      // Section V: full-page letter. Practice = model letter beside pages; Write = pages only
+      // Section V: full-page letter. Practice = model letter beside the page; Write = page only.
+      // Only ONE writing page is in the document at a time, so ink cannot copy between pages.
       else if (sec.type === 'letter_full') {
         const L = sec.letter;
         const wrap = document.createElement('div');
@@ -1674,35 +1692,38 @@
           wrap.appendChild(model);
         }
 
+        const p = letterPageIdx + 1;
+        const key = p === 1 ? 'letter_full' : `letter_full_p${p}`;
+        const inkKey = `zaina_exam_${currentAppMode}_binder_${key}`;
+
         const pages = document.createElement('div');
         pages.className = 'letter-pages';
-        for (let p = 1; p <= letterPageCount; p++) {
-          const key = p === 1 ? 'letter_full' : `letter_full_p${p}`;
-          const inkKey = `zaina_exam_${currentAppMode}_binder_${key}`;
-          const page = document.createElement('div');
-          page.className = 'letter-page';
-          page.innerHTML = `
-            <div class="binder-sheet-top">
-              <div class="binder-sheet-title">${sec.sheets[0].label} · பக்கம் ${p}</div>
-              <div style="display:flex; gap:6px; align-items:center;">
-                <button type="button" class="hud-icon-btn" id="undo_binder_${key}" style="height:30px; font-size:0.85rem; display:none; background:#FEF3C7;" onclick="undoLastClear('binder_${key}', '${inkKey}')">↩️ மீட்டெடு</button>
-                <button type="button" class="hud-icon-btn" style="height:30px; font-size:0.85rem;" onclick="clearUniversalCanvas('binder_${key}', '${inkKey}')">🧹 அழி</button>
-              </div>
+        const page = document.createElement('div');
+        page.className = 'letter-page';
+        page.innerHTML = `
+          <div class="binder-sheet-top">
+            <div class="binder-sheet-title">${sec.sheets[0].label} · பக்கம் ${p}</div>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <button type="button" class="hud-icon-btn" id="undo_binder_${key}" style="height:30px; font-size:0.85rem; display:none; background:#FEF3C7;" onclick="undoLastClear('binder_${key}', '${inkKey}')">↩️ மீட்டெடு</button>
+              <button type="button" class="hud-icon-btn" style="height:30px; font-size:0.85rem;" onclick="clearUniversalCanvas('binder_${key}', '${inkKey}')">🧹 அழி</button>
             </div>
-            <div class="binder-ruled-area letter-ruled">
-              <canvas class="binder-full-canvas" id="cv_binder_${key}" data-ink-key="${inkKey}"></canvas>
-            </div>
-          `;
-          pages.appendChild(page);
-        }
-        if (letterPageCount < 5) {
-          const addBtn = document.createElement('button');
-          addBtn.type = 'button';
-          addBtn.className = 'letter-add-page';
-          addBtn.textContent = '➕ புதிய பக்கம்';
-          addBtn.onclick = addLetterPage;
-          pages.appendChild(addBtn);
-        }
+          </div>
+          <div class="binder-ruled-area letter-ruled">
+            <canvas class="binder-full-canvas" id="cv_binder_${key}" data-ink-key="${inkKey}"></canvas>
+          </div>
+          ${letterPageCount < 5 ? `<button type="button" class="letter-corner-add" title="புதிய பக்கம்" onclick="addLetterPage()">+</button>` : ''}
+        `;
+        pages.appendChild(page);
+
+        const nav = document.createElement('div');
+        nav.className = 'pager-nav-bar letter-nav';
+        nav.innerHTML = `
+          <button type="button" class="pager-btn"${letterPageIdx === 0 ? ' disabled' : ''} onclick="goLetterPage(-1)">◀</button>
+          <span class="pager-counter">${p} / ${letterPageCount}</span>
+          <button type="button" class="pager-btn"${letterPageIdx >= letterPageCount - 1 ? ' disabled' : ''} onclick="goLetterPage(1)">▶</button>
+        `;
+        pages.appendChild(nav);
+
         wrap.appendChild(pages);
         scrollBox.classList.add('letter-scrollbox');
         scrollBox.appendChild(wrap);
@@ -1819,10 +1840,21 @@
       setupUniversalCanvases();
     }
 
+    function goLetterPage(delta) {
+      const next = letterPageIdx + delta;
+      if (next < 0 || next >= letterPageCount) return;
+      saveAllCanvases();          // save the page being left before it is removed from the screen
+      letterPageIdx = next;
+      audioFX.playVeena(480);
+      renderModulePlayground(activeSecIdx);
+    }
+    window.goLetterPage = goLetterPage;
+
     function addLetterPage() {
       if (letterPageCount >= 5) return;
-      saveAllCanvases();
+      saveAllCanvases();          // save the current page before adding and turning to a blank one
       letterPageCount++;
+      letterPageIdx = letterPageCount - 1;
       audioFX.playVeena(480);
       renderModulePlayground(activeSecIdx);
     }
