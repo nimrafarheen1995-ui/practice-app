@@ -297,33 +297,6 @@
       display: grid; grid-template-columns: minmax(140px, 1fr) minmax(140px, 1fr) minmax(220px, 1.3fr);
       gap: 10px; padding: 0 16px; font-family: var(--font-tamil); font-weight: 900; color: #92400E; font-size: 1rem;
     }
-    /* ========== Binder pages (question & answer) ========== */
-    .single-q-card { max-width: 960px; width: 100%; }
-    .binder-stage-card {
-      position: relative; width: 100%; background: #FFFDF8; border: 3px solid #8B5A2B; border-radius: 18px;
-      overflow: hidden; box-shadow: 0 10px 26px rgba(0,0,0,0.3); display: flex; flex-direction: column;
-    }
-    .binder-sheet-top {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
-      padding: 8px 14px; background: #FEF3C7; border-bottom: 2px solid #F59E0B;
-    }
-    .binder-sheet-title { font-family: var(--font-tamil); font-size: 1.05rem; font-weight: 900; color: #3C1904; line-height: 1.45; flex: 1; cursor: pointer; }
-    .binder-tools { display: flex; gap: 6px; align-items: center; }
-    .binder-answer-card {
-      margin: 8px 12px 0; background: #ECFDF5; border: 2px solid #16A34A; border-radius: 12px; padding: 8px 12px;
-      font-family: var(--font-tamil); font-size: 1.02rem; font-weight: 800; color: #14532D; line-height: 1.6; cursor: pointer;
-    }
-    .binder-ruled-area {
-      position: relative; flex: 1; min-height: 340px; margin: 8px 0 0; background-color: #FFFEF9;
-      background-image:
-        linear-gradient(90deg, transparent 40px, var(--ruled-base) 40px, var(--ruled-base) 44px, transparent 44px),
-        linear-gradient(var(--ruled-guide) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 34px; background-position: 0 0, 0 26px;
-    }
-    .binder-ruled-area.is-closed { display: none; }
-    .binder-full-canvas {
-      position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; z-index: 4; display: block;
-    }
   </style>
 </head>
 <body>
@@ -850,37 +823,6 @@
       }, true);
     }
 
-    const binderOpen = {};   // binder page open/closed (open by default)
-    function toggleBinderPage(key) {
-      saveAllCanvases();
-      binderOpen[key] = !(binderOpen[key] !== false);
-      renderModulePlayground(activeSecIdx);
-    }
-    window.toggleBinderPage = toggleBinderPage;
-
-    function setupBinderCanvases() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      requestAnimationFrame(() => {
-        document.querySelectorAll('.binder-full-canvas').forEach(c => {
-          const area = c.parentElement;
-          const rect = area.getBoundingClientRect();
-          const w = Math.max(200, Math.round(rect.width || 700));
-          const h = Math.max(260, Math.round(rect.height || 340));
-          c.width = Math.round(w * dpr);
-          c.height = Math.round(h * dpr);
-          c.style.width = w + 'px';
-          c.style.height = h + 'px';
-          const ctx = c.getContext('2d');
-          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          attachPalmGuard(c);
-          if (window.UniversalPen && window.UniversalPen.forceCanvas) {
-            window.UniversalPen.setInkKey(c.dataset.inkKey);
-            window.UniversalPen.forceCanvas(c);
-          }
-        });
-      });
-    }
-
     function setupUniversalCanvases() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       requestAnimationFrame(() => {
@@ -1146,41 +1088,7 @@
         scrollBox.insertAdjacentHTML('beforeend', buildPagerBar(sec.id, total, cur));
       }
 
-      else if (sec.type === 'short_answer') {
-        if (sec.note) {
-          const n = document.createElement('div');
-          n.className = 'passage-box';
-          n.textContent = sec.note;
-          n.onclick = () => speakText(sec.note);
-          scrollBox.appendChild(n);
-        }
-        const total = sec.items.length;
-        const cur = getPagerIndex(sec.id, total);
-        const it = sec.items[cur];
-        const key = `${sec.id}_b${cur}`;
-        const inkKey = `humayun_ta_t2_${currentAppMode}_binder_${key}`;
-        const isOpen = binderOpen[key] !== false;
-        const card = document.createElement('div');
-        card.className = 'binder-stage-card single-q-card';
-        card.innerHTML = `
-          <div class="binder-sheet-top">
-            <div class="binder-sheet-title" onclick="speakText('${it.prompt.replace(/'/g, "\\'")}')">${it.prompt}</div>
-            <div class="binder-tools">
-              <button type="button" class="hud-icon-btn" id="undo_binder_${key}" style="height:30px;font-size:0.85rem;display:none;background:#FEF3C7;" onclick="undoLastClear('binder_${key}', '${inkKey}')">↩️ மீட்டெடு</button>
-              <button type="button" class="hud-icon-btn" style="height:30px;font-size:0.85rem;" onclick="clearUniversalCanvas('binder_${key}', '${inkKey}')">🧹 அழி</button>
-              <button type="button" class="hud-icon-btn" style="height:30px;font-size:0.85rem;" onclick="toggleBinderPage('${key}')">${isOpen ? '📕 மூடு' : '📖 திற'}</button>
-            </div>
-          </div>
-          ${currentAppMode === 'practice' ? `<div class="binder-answer-card" onclick="speakText('${it.hint.replace(/'/g, "\\'")}')">விடை: ${it.hint}</div>` : ''}
-          <div class="binder-ruled-area${isOpen ? '' : ' is-closed'}">
-            <canvas class="binder-full-canvas" id="cv_binder_${key}" data-ink-key="${inkKey}"></canvas>
-          </div>`;
-        scrollBox.appendChild(card);
-        scrollBox.insertAdjacentHTML('beforeend', buildPagerBar(sec.id, total, cur));
-        setTimeout(setupBinderCanvases, 60);
-      }
-
-      else if (sec.type === 'riddle_write' || sec.type === 'context_pick' || sec.type === 'kural_fill' || sec.type === 'word_build' || sec.type === 'picture_write') {
+      else if (sec.type === 'riddle_write' || sec.type === 'context_pick' || sec.type === 'kural_fill' || sec.type === 'word_build' || sec.type === 'short_answer' || sec.type === 'picture_write') {
         if (sec.note) {
           const n = document.createElement('div');
           n.className = 'passage-box';
