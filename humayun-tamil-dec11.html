@@ -258,6 +258,40 @@
       font-family: var(--font-tamil); font-weight: 900; font-size: 1.15rem; color: #78350F; cursor: pointer;
     }
 
+
+    .drag-bank {
+      display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 12px;
+      background: #FFFBEB; border: 2.5px solid #D97706; border-radius: 16px;
+    }
+    .drag-chip {
+      background: linear-gradient(180deg, #FEF08A, #FDE047);
+      border: 2px solid #B45309; border-radius: 12px; padding: 8px 14px;
+      font-family: var(--font-tamil); font-weight: 900; font-size: 1.05rem; color: #78350F;
+      cursor: grab; touch-action: none; user-select: none;
+      box-shadow: 0 3px 8px rgba(180,83,9,0.25);
+    }
+    .drag-chip:active { cursor: grabbing; transform: scale(1.05); }
+    .drag-chip.dragging { opacity: 0.45; }
+    .drop-line {
+      min-height: 56px; flex: 1; background: #fff; border: 2.5px dashed #CBD5E1; border-radius: 14px;
+      padding: 8px 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .drop-line.drag-over { border-color: #D97706; background: #FEF9C3; border-style: solid; }
+    .drop-line-label { font-family: var(--font-tamil); font-weight: 900; font-size: 1rem; color: #92400E; min-width: 1.5rem; }
+    .placed-chip {
+      background: #DCFCE7; border: 2px solid #16A34A; border-radius: 10px; padding: 6px 12px;
+      font-family: var(--font-tamil); font-weight: 900; font-size: 1rem; color: #14532D; cursor: pointer;
+    }
+    .drop-clear-btn {
+      background: #FEE2E2; border: 1.5px solid #F87171; color: #991B1B;
+      border-radius: 10px; padding: 4px 10px; font-weight: 800; font-size: 0.85rem; cursor: pointer; flex-shrink: 0;
+    }
+    .model-sentence {
+      font-family: var(--font-tamil); font-size: 0.95rem; font-weight: 800; color: #15803D;
+      opacity: 0.85; margin-top: 4px;
+    }
+
     .passage-listen-btn {
       align-self: flex-start; background: #FEF3C7; border: 1.5px solid #D97706; border-radius: 999px;
       padding: 4px 14px; font-family: var(--font-tamil); font-weight: 800; font-size: 0.9rem; color: #78350F; cursor: pointer;
@@ -297,6 +331,33 @@
       display: grid; grid-template-columns: minmax(140px, 1fr) minmax(140px, 1fr) minmax(220px, 1.3fr);
       gap: 10px; padding: 0 16px; font-family: var(--font-tamil); font-weight: 900; color: #92400E; font-size: 1rem;
     }
+    /* ========== Binder pages (question & answer) ========== */
+    .single-q-card { max-width: 960px; width: 100%; }
+    .binder-stage-card {
+      position: relative; width: 100%; background: #FFFDF8; border: 3px solid #8B5A2B; border-radius: 18px;
+      overflow: hidden; box-shadow: 0 10px 26px rgba(0,0,0,0.3); display: flex; flex-direction: column;
+    }
+    .binder-sheet-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      padding: 8px 14px; background: #FEF3C7; border-bottom: 2px solid #F59E0B;
+    }
+    .binder-sheet-title { font-family: var(--font-tamil); font-size: 1.05rem; font-weight: 900; color: #3C1904; line-height: 1.45; flex: 1; cursor: pointer; }
+    .binder-tools { display: flex; gap: 6px; align-items: center; }
+    .binder-answer-card {
+      margin: 8px 12px 0; background: #ECFDF5; border: 2px solid #16A34A; border-radius: 12px; padding: 8px 12px;
+      font-family: var(--font-tamil); font-size: 1.02rem; font-weight: 800; color: #14532D; line-height: 1.6; cursor: pointer;
+    }
+    .binder-ruled-area {
+      position: relative; flex: 1; min-height: 340px; margin: 8px 0 0; background-color: #FFFEF9;
+      background-image:
+        linear-gradient(90deg, transparent 40px, var(--ruled-base) 40px, var(--ruled-base) 44px, transparent 44px),
+        linear-gradient(var(--ruled-guide) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 34px; background-position: 0 0, 0 26px;
+    }
+    .binder-ruled-area.is-closed { display: none; }
+    .binder-full-canvas {
+      position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; z-index: 4; display: block;
+    }
   </style>
 </head>
 <body>
@@ -310,6 +371,7 @@
       <button type="button" class="mode-tab-icon-pill" id="tabWrite" onclick="setAppMode('write')">✍️ தேர்வு</button>
     </div>
     <div class="hud-group-right">
+      <button type="button" class="hud-icon-btn" id="btnShuffle" onclick="shuffleCurrentSection()" title="வரிசையை மாற்று">🔀</button>
       <button type="button" class="hud-icon-btn" onclick="confirmResetCurrentView()" title="அழி">🔄</button>
     </div>
   </header>
@@ -452,18 +514,21 @@
       },
       {
         id: 'sec_4_fill',
-        title: 'IV. விடுபட்ட இடம் (7)',
+        title: 'IV. விடுபட்ட இடம் (10)',
         banner: 'IV. விடுபட்ட இடத்தை நிரப்புக',
         type: 'fill_list',
         ready: true,
         items: [
-          { prompt: '1. பொ _ ப்பு', hint: 'பொறுப்பு' },
-          { prompt: '2. வ _ மை', hint: 'வலிமை' },
-          { prompt: '3. _ னை', hint: 'யானை' },
-          { prompt: '4. ஒ _ றுமை', hint: 'ஒற்றுமை' },
-          { prompt: '5. அ _ ச் _ ர்', hint: 'அமைச்சர்' },
-          { prompt: '6. _ தம்', hint: 'மாதம்' },
-          { prompt: '7. பா _ வ _ ம்', hint: 'பாலைவனம்' }
+          { prompt: '1. வி ___ ங் ___ கள்', hint: 'விலங்குகள்' },
+          { prompt: '2. ___ னை', hint: 'யானை' },
+          { prompt: '3. பொ ___ ப்பு', hint: 'பொறுப்பு' },
+          { prompt: '4. பா ___ வ ___ ம்', hint: 'பாலைவனம்' },
+          { prompt: '5. அ ___ ச் ___ ர்', hint: 'அமைச்சர்' },
+          { prompt: '6. ஒ ___ றுமை', hint: 'ஒற்றுமை' },
+          { prompt: '7. வ ___ மை', hint: 'வலிமை' },
+          { prompt: '8. ___ றமைகள்', hint: 'பெருமைகள்' },
+          { prompt: '9. ___ தம்', hint: 'மாதம்' },
+          { prompt: '10. ஒ ___ பந்தம்', hint: 'ஒப்பந்தம்' }
         ]
       },
       {
@@ -620,15 +685,15 @@
         id: 'sec_14_picture',
         title: 'XIV. படத் தொடர் (4)',
         banner: 'XIV. படத்தைப் பார்த்து தொடர் உருவாக்குக',
-        type: 'picture_write',
+        type: 'picture_drag',
         ready: true,
         bank: ['நடக்கிறது', 'போட்டியில்', 'ஆமை', 'உள்ளனர்', 'கலந்துகொண்டனர்', 'முயல்', 'ஓடியது', 'தூங்குகிறது', 'இருவரும்', 'வென்றது'],
-        pictureNote: 'படம்: மரத்தடியில் முயல் தூங்குகிறது; ஆமை நடந்து செல்கிறது (முயல்–ஆமை போட்டி).',
-        items: [
-          { prompt: 'வாக்கியம் 1:', hint: 'முயல், ஆமை இருவரும் போட்டியில் கலந்துகொண்டனர்.' },
-          { prompt: 'வாக்கியம் 2:', hint: 'முயல் வேகமாக ஓடியது; ஆமை மெதுவாக நடக்கிறது.' },
-          { prompt: 'வாக்கியம் 3:', hint: 'மரத்தடியில் முயல் தூங்குகிறது.' },
-          { prompt: 'வாக்கியம் 4:', hint: 'இறுதியில் ஆமை போட்டியில் வென்றது.' }
+        pictureNote: 'படம்: மரத்தடியில் முயல் தூங்குகிறது; ஆமை நடந்து செல்கிறது (முயல்–ஆமை போட்டி). சொல் வங்கியிலிருந்து இழுத்து வரிசையில் விடுக.',
+        lines: [
+          { id: 'l1', model: ['முயல்', 'ஆமை', 'இருவரும்', 'உள்ளனர்'] },
+          { id: 'l2', model: ['இருவரும்', 'போட்டியில்', 'கலந்துகொண்டனர்'] },
+          { id: 'l3', model: ['முயல்', 'ஓடியது', 'ஆமை', 'நடக்கிறது'] },
+          { id: 'l4', model: ['முயல்', 'தூங்குகிறது', 'ஆமை', 'வென்றது'] }
         ]
       }
     ];
@@ -641,7 +706,11 @@
     const choiceSelections = {};
     const pagerIndexMap = {};
     const matchShuffle = {};
+    const mcqOptShuffle = {}; // secId -> array of option-order per question index
+    const matchLinks = {}; // secId -> { aIndex: bWord }
+    const sectionItemOrder = {}; // generic item order shuffle for fill/choice/unscramble
     const lastClearedSnapshots = {};
+    const dragPlacements = {}; // XIV: { l1: ['முயல்', ...], ... }
     const undoHideTimers = {};
 
     function getPagerIndex(secId, total) {
@@ -823,6 +892,37 @@
       }, true);
     }
 
+    const binderOpen = {};   // binder page open/closed (open by default)
+    function toggleBinderPage(key) {
+      saveAllCanvases();
+      binderOpen[key] = !(binderOpen[key] !== false);
+      renderModulePlayground(activeSecIdx);
+    }
+    window.toggleBinderPage = toggleBinderPage;
+
+    function setupBinderCanvases() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      requestAnimationFrame(() => {
+        document.querySelectorAll('.binder-full-canvas').forEach(c => {
+          const area = c.parentElement;
+          const rect = area.getBoundingClientRect();
+          const w = Math.max(200, Math.round(rect.width || 700));
+          const h = Math.max(260, Math.round(rect.height || 340));
+          c.width = Math.round(w * dpr);
+          c.height = Math.round(h * dpr);
+          c.style.width = w + 'px';
+          c.style.height = h + 'px';
+          const ctx = c.getContext('2d');
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          attachPalmGuard(c);
+          if (window.UniversalPen && window.UniversalPen.forceCanvas) {
+            window.UniversalPen.setInkKey(c.dataset.inkKey);
+            window.UniversalPen.forceCanvas(c);
+          }
+        });
+      });
+    }
+
     function setupUniversalCanvases() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       requestAnimationFrame(() => {
@@ -910,20 +1010,31 @@
       }
 
       else if (sec.type === 'mcq') {
-        const total = sec.questions.length;
+        const n = sec.questions.length;
+        if (!sectionItemOrder[sec.id] || sectionItemOrder[sec.id].length !== n) {
+          sectionItemOrder[sec.id] = [...Array(n).keys()];
+        }
+        if (!mcqOptShuffle[sec.id] || mcqOptShuffle[sec.id].length !== n) {
+          mcqOptShuffle[sec.id] = sec.questions.map(q => [...Array(q.opts.length).keys()]);
+        }
+        const order = sectionItemOrder[sec.id];
+        const total = n;
         const cur = getPagerIndex(sec.id, total);
-        const item = sec.questions[cur];
-        const key = `${sec.id}_q${cur}`;
-        const stripId = `${sec.id}_write_${cur}`;
+        const realIdx = order[cur];
+        const item = sec.questions[realIdx];
+        const optOrder = mcqOptShuffle[sec.id][realIdx];
+        const key = `${sec.id}_q${realIdx}`;
+        const stripId = `${sec.id}_write_${realIdx}`;
         const card = document.createElement('div');
         card.className = 'test-exercise-card';
         let optsHTML = '<div class="mcq-options-grid">';
         const labels = ['அ) ', 'ஆ) ', 'இ) ', 'ஈ) '];
-        item.opts.forEach((optText, oIdx) => {
+        optOrder.forEach((oIdx, displayI) => {
+          const optText = item.opts[oIdx];
           const isSel = mcqSelections[key] === oIdx;
           const isCorrectHint = currentAppMode === 'practice' && oIdx === item.ans;
           const pillClass = isSel ? 'selected' : (isCorrectHint ? 'correct-hint' : '');
-          optsHTML += `<button type="button" class="mcq-opt-pill ${pillClass}" onclick="selectMcqOption('${key}', ${oIdx}, '${optText.replace(/'/g, "\\'")}')">${labels[oIdx] || ''}${optText}</button>`;
+          optsHTML += `<button type="button" class="mcq-opt-pill ${pillClass}" onclick="selectMcqOption('${key}', ${oIdx}, '${optText.replace(/'/g, "\\'")}')">${labels[displayI] || ''}${optText}</button>`;
         });
         optsHTML += '</div>';
         const ansBadge = currentAppMode === 'practice'
@@ -938,49 +1049,62 @@
         scrollBox.insertAdjacentHTML('beforeend', buildPagerBar(sec.id, total, cur));
       }
 
+
       else if (sec.type === 'match') {
-        // Paper layout: items on the left, answers shuffled in the middle, writing column on the right.
-        // The shuffle is made once per visit and is never the same order as the items.
-        if (!matchShuffle[sec.id]) {
-          const shuffled = () => {
-            const a = [...Array(sec.pairs.length).keys()];
-            for (let i = a.length - 1; i > 0; i--) {
-              const j = Math.floor(Math.random() * (i + 1));
-              [a[i], a[j]] = [a[j], a[i]];
-            }
-            return a;
-          };
-          let order = shuffled();
-          while (order.every((v, i) => v === i)) order = shuffled();
+        // Column A fixed order · Column B shuffled answers · Column C write
+        if (!matchShuffle[sec.id] || matchShuffle[sec.id].length !== sec.pairs.length) {
+          let order = fisherYates([...Array(sec.pairs.length).keys()]);
+          // avoid identity permutation when possible
+          if (order.every((v, i) => v === i) && sec.pairs.length > 1) order = fisherYates(order);
           matchShuffle[sec.id] = order;
         }
+        if (!matchLinks[sec.id]) matchLinks[sec.id] = {};
         const order = matchShuffle[sec.id];
 
         const head = document.createElement('div');
         head.className = 'match-head';
-        head.innerHTML = '<span>பொருத்துக</span><span>விடைகள்</span><span>எழுதுக</span>';
+        head.innerHTML = '<span>பகுதி அ</span><span>பகுதி ஆ (கலக்கி)</span><span>எழுதுக (சரியான விடை)</span>';
         scrollBox.appendChild(head);
 
+        const tip = document.createElement('div');
+        tip.className = 'passage-box';
+        tip.style.fontSize = '0.95rem';
+        tip.textContent = 'அ-வைத் தொட்டு ஆ-வைத் தொடவும் · பிறகு வலது பட்டியில் விடையை எழுதுக. 🔀 வரிசையை மாற்றும்.';
+        scrollBox.appendChild(tip);
+
         sec.pairs.forEach((pair, i) => {
-          const ans = sec.pairs[order[i]];
+          const ansPair = sec.pairs[order[i]];
           const stripId = `${sec.id}_m${i}`;
+          const linked = matchLinks[sec.id][i] || '';
+          const practiceHint = currentAppMode === 'practice' ? pair.writeAns : '';
           const row = document.createElement('div');
           row.className = 'test-exercise-card';
           row.innerHTML = `
             <div class="match-row">
-              <div class="match-left" onclick="speakText('${pair.a.replace(/'/g, "\\'")}')">${pair.a}</div>
-              <div class="match-right" onclick="speakText('${ans.b.replace(/'/g, "\\'")}')">${ans.b}</div>
-              <div>${inlineDualBlank(stripId, 300, currentAppMode === 'practice' ? pair.writeAns : '')}</div>
-            </div>`;
+              <div class="match-left" data-a="${i}" onclick="tapMatchA('${sec.id}', ${i}, '${pair.a.replace(/'/g, "\\'")}')">${pair.a}</div>
+              <div class="match-right" data-b-word="${ansPair.b}" onclick="tapMatchB('${sec.id}', ${i}, '${ansPair.b.replace(/'/g, "\\'")}')">${ansPair.b}</div>
+              <div style="display:flex;flex-direction:column;gap:4px;">
+                ${linked ? `<div class="answer-badge-pill">இணைப்பு: ${linked}</div>` : ''}
+                <div>${inlineDualBlank(stripId, 280, practiceHint)}</div>
+              </div>
+            </div>
+            ${currentAppMode === 'practice' ? `<div class="model-sentence">சரி: ${pair.a.replace(/^\\d+\\.\\s*/, '')} → ${pair.writeAns}</div>` : ''}`;
           scrollBox.appendChild(row);
         });
       }
 
+
       else if (sec.type === 'fill_list') {
-        const total = sec.items.length;
+        const n = sec.items.length;
+        if (!sectionItemOrder[sec.id] || sectionItemOrder[sec.id].length !== n) {
+          sectionItemOrder[sec.id] = [...Array(n).keys()];
+        }
+        const order = sectionItemOrder[sec.id];
+        const total = n;
         const cur = getPagerIndex(sec.id, total);
-        const it = sec.items[cur];
-        const id = `${sec.id}_f${cur}`;
+        const realIdx = order[cur];
+        const it = sec.items[realIdx];
+        const id = `${sec.id}_f${realIdx}`;
         const card = document.createElement('div');
         card.className = 'test-exercise-card';
         const ansBadge = currentAppMode === 'practice'
@@ -992,6 +1116,7 @@
         scrollBox.appendChild(card);
         scrollBox.insertAdjacentHTML('beforeend', buildPagerBar(sec.id, total, cur));
       }
+
 
       else if (sec.type === 'choice_fill') {
         const total = sec.items.length;
@@ -1088,7 +1213,41 @@
         scrollBox.insertAdjacentHTML('beforeend', buildPagerBar(sec.id, total, cur));
       }
 
-      else if (sec.type === 'riddle_write' || sec.type === 'context_pick' || sec.type === 'kural_fill' || sec.type === 'word_build' || sec.type === 'short_answer' || sec.type === 'picture_write') {
+      else if (sec.type === 'short_answer') {
+        if (sec.note) {
+          const n = document.createElement('div');
+          n.className = 'passage-box';
+          n.textContent = sec.note;
+          n.onclick = () => speakText(sec.note);
+          scrollBox.appendChild(n);
+        }
+        const total = sec.items.length;
+        const cur = getPagerIndex(sec.id, total);
+        const it = sec.items[cur];
+        const key = `${sec.id}_b${cur}`;
+        const inkKey = `humayun_ta_t2_${currentAppMode}_binder_${key}`;
+        const isOpen = binderOpen[key] !== false;
+        const card = document.createElement('div');
+        card.className = 'binder-stage-card single-q-card';
+        card.innerHTML = `
+          <div class="binder-sheet-top">
+            <div class="binder-sheet-title" onclick="speakText('${it.prompt.replace(/'/g, "\\'")}')">${it.prompt}</div>
+            <div class="binder-tools">
+              <button type="button" class="hud-icon-btn" id="undo_binder_${key}" style="height:30px;font-size:0.85rem;display:none;background:#FEF3C7;" onclick="undoLastClear('binder_${key}', '${inkKey}')">↩️ மீட்டெடு</button>
+              <button type="button" class="hud-icon-btn" style="height:30px;font-size:0.85rem;" onclick="clearUniversalCanvas('binder_${key}', '${inkKey}')">🧹 அழி</button>
+              <button type="button" class="hud-icon-btn" style="height:30px;font-size:0.85rem;" onclick="toggleBinderPage('${key}')">${isOpen ? '📕 மூடு' : '📖 திற'}</button>
+            </div>
+          </div>
+          ${currentAppMode === 'practice' ? `<div class="binder-answer-card" onclick="speakText('${it.hint.replace(/'/g, "\\'")}')">விடை: ${it.hint}</div>` : ''}
+          <div class="binder-ruled-area${isOpen ? '' : ' is-closed'}">
+            <canvas class="binder-full-canvas" id="cv_binder_${key}" data-ink-key="${inkKey}"></canvas>
+          </div>`;
+        scrollBox.appendChild(card);
+        scrollBox.insertAdjacentHTML('beforeend', buildPagerBar(sec.id, total, cur));
+        setTimeout(setupBinderCanvases, 60);
+      }
+
+      else if (sec.type === 'riddle_write' || sec.type === 'context_pick' || sec.type === 'kural_fill' || sec.type === 'word_build') {
         if (sec.note) {
           const n = document.createElement('div');
           n.className = 'passage-box';
@@ -1186,6 +1345,44 @@
         scrollBox.insertAdjacentHTML('beforeend', buildPagerBar(sec.id, total, cur));
       }
 
+
+      else if (sec.type === 'picture_drag') {
+        if (sec.pictureNote) {
+          const n = document.createElement('div');
+          n.className = 'passage-box';
+          n.textContent = sec.pictureNote;
+          n.onclick = () => speakText(sec.pictureNote);
+          scrollBox.appendChild(n);
+        }
+        const bank = document.createElement('div');
+        bank.className = 'drag-bank';
+        bank.innerHTML = sec.bank.map(w =>
+          `<span class="drag-chip" draggable="true" data-word="${w}">${w}</span>`
+        ).join('');
+        scrollBox.appendChild(bank);
+
+        sec.lines.forEach((line, i) => {
+          if (!dragPlacements[line.id]) dragPlacements[line.id] = [];
+          const placed = dragPlacements[line.id];
+          const card = document.createElement('div');
+          card.className = 'test-exercise-card';
+          const modelHtml = (currentAppMode === 'practice')
+            ? `<div class="model-sentence">விடை: ${line.model.join(' ')}</div>` : '';
+          const chipsHtml = placed.length
+            ? placed.map((w, wi) => `<span class="placed-chip" data-line="${line.id}" data-idx="${wi}">${w}</span>`).join('')
+            : '<span style="color:#94A3B8;font-size:0.9rem;">சொற்களை இங்கே இழுத்து விடுக</span>';
+          card.innerHTML = `
+            <div style="display:flex; align-items:center; gap:8px; width:100%;">
+              <span class="drop-line-label">${i + 1}.</span>
+              <div class="drop-line" id="drop_${line.id}" data-line="${line.id}">${chipsHtml}</div>
+              <button type="button" class="drop-clear-btn" data-clear="${line.id}">அழி</button>
+            </div>
+            ${modelHtml}`;
+          scrollBox.appendChild(card);
+        });
+        setTimeout(() => setupPictureDrag(sec), 40);
+      }
+
       container.appendChild(scrollBox);
       setupUniversalCanvases();
     }
@@ -1205,6 +1402,153 @@
       renderModulePlayground(activeSecIdx);
     }
     window.selectChoice = selectChoice;
+
+    function fisherYates(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+    function shuffleCurrentSection() {
+      const sec = EXAM_SECTIONS[activeSecIdx];
+      if (!sec) return;
+      // Clear selections for this section so redo is clean
+      Object.keys(mcqSelections).forEach(k => { if (k.startsWith(sec.id)) delete mcqSelections[k]; });
+      Object.keys(choiceSelections).forEach(k => { if (k.startsWith(sec.id)) delete choiceSelections[k]; });
+      if (matchLinks[sec.id]) matchLinks[sec.id] = {};
+
+      if (sec.type === 'mcq') {
+        // reshuffle question order + each question's options
+        const n = sec.questions.length;
+        sectionItemOrder[sec.id] = fisherYates([...Array(n).keys()]);
+        mcqOptShuffle[sec.id] = sec.questions.map((q, qi) => {
+          const idx = [...Array(q.opts.length).keys()];
+          return fisherYates(idx);
+        });
+        pagerIndexMap[sec.id] = 0;
+      } else if (sec.type === 'match') {
+        matchShuffle[sec.id] = null; // force rebuild
+        const n = sec.pairs.length;
+        // will regenerate in render
+      } else if (sec.type === 'fill_list' || sec.type === 'choice_fill' || sec.type === 'unscramble') {
+        const n = sec.items.length;
+        sectionItemOrder[sec.id] = fisherYates([...Array(n).keys()]);
+        pagerIndexMap[sec.id] = 0;
+      } else if (sec.type === 'passage_mcq') {
+        // flatten count
+        let n = 0;
+        sec.blocks.forEach(b => { n += b.questions.length; });
+        sectionItemOrder[sec.id] = fisherYates([...Array(n).keys()]);
+        pagerIndexMap[sec.id] = 0;
+      } else {
+        audioFX.playVeena(300);
+        return;
+      }
+      audioFX.playBell();
+      speakText('வரிசை மாற்றப்பட்டது');
+      renderModulePlayground(activeSecIdx);
+    }
+    window.shuffleCurrentSection = shuffleCurrentSection;
+
+    let matchASelected = null;
+    function tapMatchA(secId, aIdx, text) {
+      matchASelected = { secId, aIdx };
+      speakText(text);
+      audioFX.playVeena(420);
+      document.querySelectorAll('.match-left').forEach(el => el.classList.remove('selected'));
+      const el = document.querySelector(`.match-left[data-a="${aIdx}"]`);
+      if (el) el.classList.add('selected');
+    }
+    function tapMatchB(secId, rowIdx, bWord) {
+      speakText(bWord);
+      if (matchASelected && matchASelected.secId === secId) {
+        if (!matchLinks[secId]) matchLinks[secId] = {};
+        matchLinks[secId][matchASelected.aIdx] = bWord;
+        matchASelected = null;
+        audioFX.playVeena(560);
+        renderModulePlayground(activeSecIdx);
+      } else {
+        audioFX.playVeena(400);
+      }
+    }
+    window.tapMatchA = tapMatchA;
+    window.tapMatchB = tapMatchB;
+
+
+
+
+
+    /* ========== XIV Drag & drop — reusable chips ========== */
+    let dragWord = null;
+    function setupPictureDrag(sec) {
+      document.querySelectorAll('.drag-chip').forEach(chip => {
+        chip.ondragstart = (e) => {
+          dragWord = chip.dataset.word;
+          chip.classList.add('dragging');
+          try { e.dataTransfer.setData('text/plain', dragWord); e.dataTransfer.effectAllowed = 'copy'; } catch (err) {}
+        };
+        chip.ondragend = () => chip.classList.remove('dragging');
+        // Touch: select chip
+        chip.onpointerdown = (e) => {
+          if (e.pointerType === 'touch' || e.pointerType === 'pen') {
+            dragWord = chip.dataset.word;
+            document.querySelectorAll('.drag-chip').forEach(c => c.style.outline = '');
+            chip.style.outline = '3px solid #D97706';
+            speakText(dragWord);
+          }
+        };
+      });
+      document.querySelectorAll('.drop-line').forEach(zone => {
+        zone.ondragover = (e) => { e.preventDefault(); zone.classList.add('drag-over'); };
+        zone.ondragleave = () => zone.classList.remove('drag-over');
+        zone.ondrop = (e) => {
+          e.preventDefault();
+          zone.classList.remove('drag-over');
+          const w = dragWord || (e.dataTransfer && e.dataTransfer.getData('text/plain'));
+          if (!w) return;
+          const lineId = zone.dataset.line;
+          if (!dragPlacements[lineId]) dragPlacements[lineId] = [];
+          dragPlacements[lineId].push(w);
+          dragWord = null;
+          document.querySelectorAll('.drag-chip').forEach(c => c.style.outline = '');
+          audioFX.playVeena(500);
+          renderModulePlayground(activeSecIdx);
+        };
+        zone.onpointerdown = (e) => {
+          if ((e.pointerType === 'touch' || e.pointerType === 'pen') && dragWord) {
+            e.preventDefault();
+            const lineId = zone.dataset.line;
+            if (!dragPlacements[lineId]) dragPlacements[lineId] = [];
+            dragPlacements[lineId].push(dragWord);
+            dragWord = null;
+            document.querySelectorAll('.drag-chip').forEach(c => c.style.outline = '');
+            audioFX.playVeena(500);
+            renderModulePlayground(activeSecIdx);
+          }
+        };
+      });
+      document.querySelectorAll('.placed-chip').forEach(chip => {
+        chip.onclick = () => {
+          const lineId = chip.dataset.line;
+          const idx = parseInt(chip.dataset.idx, 10);
+          if (!dragPlacements[lineId]) return;
+          dragPlacements[lineId].splice(idx, 1);
+          audioFX.playVeena(360);
+          renderModulePlayground(activeSecIdx);
+        };
+      });
+      document.querySelectorAll('[data-clear]').forEach(btn => {
+        btn.onclick = () => {
+          dragPlacements[btn.dataset.clear] = [];
+          audioFX.playVeena(360);
+          renderModulePlayground(activeSecIdx);
+        };
+      });
+    }
+
+
 
     function verifyActiveTask() {
       saveAllCanvases();
@@ -1230,6 +1574,9 @@
       const sec = EXAM_SECTIONS[activeSecIdx];
       Object.keys(mcqSelections).forEach(k => { if (k.startsWith(sec.id)) delete mcqSelections[k]; });
       Object.keys(choiceSelections).forEach(k => { if (k.startsWith(sec.id)) delete choiceSelections[k]; });
+      if (sec.type === 'picture_drag' && sec.lines) {
+        sec.lines.forEach(l => { dragPlacements[l.id] = []; });
+      }
       renderModulePlayground(activeSecIdx);
     }
 
